@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task audit</title>
-<meta name="claude:search" content="An interactive task audit grid in the style of a navy presentation slide. For each task you pick the energy it takes with a green, amber or red face, name the emotion you are avoiding, switch on outside tools such as a drink, music, a change of place or a body double, add a mood image by picking a built-in reaction picture or dropping, pasting or uploading your own, write a messy first step and assign a time. Copy plan puts a table on the clipboard for a document. A weekly planning worksheet for ADHD brains, also known as a weekly task audit.">
+<meta name="claude:search" content="An interactive task audit grid in the style of a navy presentation slide. For each task you pick the energy it takes with a green, amber or red face, name the emotion you are avoiding, switch on outside tools such as a drink, music, a change of place or a body double, add a mood image by picking a built-in reaction picture or dropping, pasting or uploading your own, write a messy first step and assign a time. Copy plan puts a table on the clipboard for a document. New task audit starts a fresh named grid and Prior task audits reopens an earlier one. A weekly planning worksheet for ADHD brains, also known as a weekly task audit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -35,14 +35,27 @@ body {
 }
 .board { max-width: 1180px; margin: 0 auto; background: var(--navy); }
 .title {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
   padding: 18px 28px 12px;
 }
 h1 {
   margin: 0; font-family: var(--display); font-weight: 400;
   font-size: clamp(40px, 6vw, 64px); letter-spacing: 0.24em; line-height: 1;
 }
-.status { color: var(--muted); font-size: 14px; min-height: 1.35em; }
+.status { color: var(--muted); font-size: 14px; min-height: 1.35em; margin-left: auto; }
+.audit-name { margin-top: 6px; color: var(--paper); font-size: 18px; font-weight: 500; min-height: 1.35em; overflow-wrap: anywhere; }
+.menu { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+dialog label { display: block; margin-bottom: 6px; color: var(--paper); }
+dialog input[type="text"] { border: 1px solid var(--muted); padding: 9px 10px; }
+.audits { display: grid; gap: 8px; }
+.audits button {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; width: 100%;
+  padding: 10px 12px; text-align: left; cursor: pointer; border-radius: 4px;
+  background: var(--navy-deep); color: var(--ink); border: 2px solid transparent; font: 500 16px/1.3 var(--body);
+}
+.audits button:hover, .audits button[aria-pressed="true"] { border-color: var(--meh); }
+.audits .audit-meta { color: var(--muted); font-size: 14px; }
 .scroller { overflow-x: auto; }
 table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; }
 th {
@@ -81,7 +94,7 @@ textarea:hover, input[type="text"]:hover { background: rgba(255,255,255,0.05); }
 .tools button[aria-pressed="true"] { transform: none; background: rgba(88,199,119,0.16); }
 .face-good { color: var(--good); } .face-meh { color: var(--meh); } .face-bad { color: var(--bad); }
 
-.how { margin: 0; padding: 0 28px 14px; color: var(--paper); font-size: 15px; max-width: 110ch; }
+.how { margin: 0; padding: 0 28px 22px; color: var(--paper); font-size: 15px; max-width: 110ch; }
 .how b { font-weight: 600; color: var(--ink); }
 .mood {
   display: block; width: 100%; margin: 0 0 4px; padding: 0; cursor: pointer;
@@ -143,10 +156,15 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
 <body>
 <main class="board">
   <div class="title">
-    <h1>Task audit</h1>
-    <div class="status" id="status" role="status">Loading saved tasks</div>
+    <div>
+      <h1>Task audit</h1>
+      <div class="audit-name" id="audit-name"></div>
+    </div>
+    <nav class="menu" aria-label="Task audits">
+      <button class="btn" id="new-audit" type="button" disabled>New task audit</button>
+      <button class="btn quiet" id="prior-audits" type="button" disabled>Prior task audits</button>
+    </nav>
   </div>
-  <p class="how"><b>Click a face</b> to set the energy a task takes: green gives energy, amber just needs doing, red drains. Click it again to clear it. <b>Click an icon</b> to switch a tool on: snack or drink, music or sound, a change of place, a body double. <b>Name the emotion</b>: type it, or click the Pick a word or image button. You can also drop or paste your own image onto the cell.</p>
   <div class="scroller">
     <table>
       <colgroup>
@@ -168,7 +186,9 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
   <div class="foot">
     <button class="btn" id="add" type="button">Add task</button>
     <button class="btn quiet" id="copy" type="button">Copy plan</button>
+    <div class="status" id="status" role="status">Loading saved tasks</div>
   </div>
+  <p class="how"><b>Click a face</b> to set the energy a task takes: green gives energy, amber just needs doing, red drains. Click it again to clear it. <b>Click an icon</b> to switch a tool on: snack or drink, music or sound, a change of place, a body double. <b>Name the emotion</b>: type it, or click the Pick a word or image button. You can also drop or paste your own image onto the cell.</p>
 </main>
 <p class="credit">Grid from the Reclaim Intensity After Burnout webinar by <a href="https://ianmai.co">Ian Mai</a>.</p>
 <dialog id="picker" aria-labelledby="picker-h">
@@ -182,6 +202,25 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
   </div>
   <input type="file" id="mood-file" accept="image/*" hidden>
   <p>You can also drop an image file on the emotion cell, or click the emotion box and paste an image.</p>
+</dialog>
+<dialog id="namer" aria-labelledby="namer-h">
+  <form id="namer-form">
+    <h2 id="namer-h">New task audit</h2>
+    <label for="audit-title">Name this task audit</label>
+    <input type="text" id="audit-title" maxlength="80" autocomplete="off">
+    <p id="namer-note" role="status"></p>
+    <div class="picker-actions">
+      <button class="btn" id="namer-create" type="submit">Create</button>
+      <button class="btn quiet" id="namer-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="prior" aria-labelledby="prior-h">
+  <h2 id="prior-h">Prior task audits</h2>
+  <div class="audits" id="audit-list"></div>
+  <div class="picker-actions">
+    <button class="btn quiet" id="prior-close" type="button">Close</button>
+  </div>
 </dialog>
 
 <script>
@@ -213,16 +252,27 @@ const PRESETS = [
 const EMOTIONS = ['Dread', 'Anxiety', 'Overwhelm', 'Shame', 'Guilt', 'Boredom', 'Frustration', 'Resentment', 'Pressure', 'Excitement'];
 const MIN_ROWS = 3;
 const LOCAL_KEY = 'task-audit-rows';
+const AUDITS_KEY = 'task-audit-audits';
+const CURRENT_KEY = 'task-audit-current';
+// Rows saved before audits existed carry no audit id. They belong to this one, which needs no document of its own.
+const FIRST = 'first';
 
 const tbody = document.getElementById('rows');
 const statusEl = document.getElementById('status');
 const rows = new Map();
 let mode = 'pending';   // pending | db | local
-let db = null, base = '', assets = null;
+let db = null, base = '';
+let assetsReady = Promise.resolve(null);
+const store = new Map();          // every saved row of every audit, by row id
+const audits = new Map();         // every named audit, by audit id
+const pending = new Set();        // ids of rows and audits whose save has not come back yet
+let current = FIRST;              // the audit on the page
+let chose = false;
+const auditOf = (d) => String(d.audit || FIRST);
 
 const say = (text) => { statusEl.textContent = text; };
 const newId = () => 't' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const blank = () => ({ id: newId(), order: Date.now() + rows.size, task: '', energy: '', emotion: '', mood: '', tools: [], step: '', time: '' });
+const blank = () => ({ id: newId(), audit: current, order: Date.now() + rows.size, task: '', energy: '', emotion: '', mood: '', tools: [], step: '', time: '' });
 const isEmpty = (d) => !d.task && !d.energy && !d.emotion && !d.mood && !d.step && !d.time && !(d.tools && d.tools.length);
 // A mood is "preset:<name>", "asset:<id>" for an upload, or a small data: image when the page saves to the browser only.
 function moodSrc(m) {
@@ -233,7 +283,7 @@ function moodSrc(m) {
 }
 const moodLabel = (m) => { const p = PRESETS.find(x => 'preset:' + x.k === m); return p ? p.label : 'Your image'; };
 const clean = (d) => ({
-  id: String(d.id), order: Number(d.order) || 0,
+  id: String(d.id), audit: auditOf(d), order: Number(d.order) || 0,
   task: String(d.task || ''), energy: ENERGY.some(e => e.k === d.energy) ? d.energy : '',
   emotion: String(d.emotion || ''), mood: moodSrc(d.mood) ? String(d.mood) : '', tools: Array.isArray(d.tools) ? d.tools.filter(t => TOOLS.some(x => x.k === t)) : [],
   step: String(d.step || ''), time: String(d.time || '')
@@ -375,7 +425,8 @@ async function setMoodFile(row, file) {
     try { setMood(row, await shrink(file)); } catch (e) { say('This browser could not read that image.'); }
     return;
   }
-  if (!assets) { say('Uploads are not ready on this page. Pick one of the built-in images.'); return; }
+  const assets = await assetsReady;
+  if (!assets) { say('Only an editor of this page can upload. Pick one of the built-in images.'); return; }
   if (file.size > 8 * 1024 * 1024) { say('That image is over 8 MB. Use a smaller one.'); return; }
   say('Uploading the image');
   try {
@@ -440,7 +491,7 @@ function removeRow(row, byUser) {
     if (mode === 'db' && row.persisted) {
       db.doc(base + '/' + row.id).delete().then(() => say('Saved'), () => say('Could not delete that task. Reload and try again.'));
     }
-    if (mode === 'local') writeLocal();
+    if (mode === 'local') { store.delete(row.id); writeLocal(); }
     pad();
   }
 }
@@ -454,8 +505,8 @@ function touch(row) {
 
 function writeLocal() {
   try {
-    const keep = [...rows.values()].map(r => r.d).filter(d => !isEmpty(d));
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(keep));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify([...store.values()]));
+    localStorage.setItem(AUDITS_KEY, JSON.stringify([...audits.values()]));
     say('Saved in this browser only');
   } catch (e) {
     say('This browser will not save. Use Copy plan before you close the page.');
@@ -466,7 +517,12 @@ async function flush(row) {
   clearTimeout(row.timer);
   if (!row.dirty || !rows.has(row.id)) return;
   if (mode === 'pending') return;
-  if (mode === 'local') { row.dirty = false; writeLocal(); return; }
+  if (mode === 'local') {
+    row.dirty = false;
+    if (isEmpty(row.d)) store.delete(row.id); else store.set(row.id, clean(row.d));
+    writeLocal();
+    return;
+  }
   if (row.saving) { row.again = true; return; }
   if (isEmpty(row.d) && !row.persisted) { row.dirty = false; say('Saved'); return; }
   row.saving = true;
@@ -485,6 +541,7 @@ async function flush(row) {
 }
 
 function onSnapshot(snap) {
+  const fresh = !(snap.metadata && snap.metadata.fromCache);
   const seen = new Set();
   for (const doc of snap.docs) {
     const raw = doc.data();
@@ -492,11 +549,13 @@ function onSnapshot(snap) {
     const d = clean(Object.assign({}, raw, { id: raw.id || doc.id }));
     if (!d.id || d.id === 'undefined') continue;
     seen.add(d.id);
+    if (!pending.has(d.id)) store.set(d.id, d);
+    if (auditOf(d) !== current) continue;
     const row = rows.get(d.id);
     if (!row) addRow(d, true);
     else if (!row.dirty && !row.saving) { row.d = d; row.persisted = true; paint(row, true); }
   }
-  const fresh = !(snap.metadata && snap.metadata.fromCache);
+  if (fresh) for (const id of [...store.keys()]) if (!seen.has(id) && !pending.has(id)) store.delete(id);
   for (const row of [...rows.values()]) {
     const idle = !row.dirty && !row.saving && !row.tr.contains(document.activeElement);
     if (!idle) continue;
@@ -504,19 +563,153 @@ function onSnapshot(snap) {
     else if (!row.persisted && isEmpty(row.d) && rows.size > MIN_ROWS) removeRow(row, false);
   }
   pad();
+  paintAudit();
   if (![...rows.values()].some(r => r.dirty || r.saving)) say('Saved');
 }
 
+// ---- Audits: a named set of rows. One is on the page at a time. ----
+const cleanAudit = (a) => ({ id: String(a.id), name: String(a.name || 'Untitled task audit').slice(0, 80), created: Number(a.created) || 0 });
+function auditList() {
+  const list = [...audits.values()];
+  const firstHasRows = [...store.values()].some(d => auditOf(d) === FIRST);
+  if (!audits.has(FIRST) && (firstHasRows || !list.length || current === FIRST)) list.push({ id: FIRST, name: 'First task audit', created: 0 });
+  return list.sort((a, b) => b.created - a.created);
+}
+function paintAudit() {
+  const a = auditList().find(x => x.id === current);
+  document.getElementById('audit-name').textContent = !chose ? '' : a ? a.name : 'Task audit';
+  if (prior.open) paintPrior();
+}
+const busy = () => [...rows.values()].some(r => r.dirty || r.saving) || tbody.contains(document.activeElement);
+
+// Saves a row that is about to leave the page, so a switch of audit loses no typing.
+function keep(row) {
+  const d = clean(row.d);
+  if (isEmpty(d) && !row.persisted) return;
+  store.set(d.id, d);
+  if (mode !== 'db') return;
+  pending.add(d.id);
+  db.doc(base + '/' + d.id).set(d)
+    .catch(() => say('Could not save your last edit. Reload and check it.'))
+    .finally(() => pending.delete(d.id));
+}
+
+function showAudit(id) {
+  for (const row of [...rows.values()]) {
+    if (row.dirty || row.saving) keep(row);
+    removeRow(row, false);
+  }
+  current = id;
+  try { localStorage.setItem(CURRENT_KEY, id); } catch (e) {}
+  for (const d of store.values()) if (auditOf(d) === current) addRow(d, true);
+  pad();
+  paintAudit();
+  if (mode === 'local') writeLocal();
+}
+
+// On load, open the audit this browser had open last, or else the newest one.
+function chooseAudit() {
+  if (chose) return false;
+  chose = true;
+  let want = null;
+  try { want = localStorage.getItem(CURRENT_KEY); } catch (e) {}
+  const list = auditList();
+  const pick = list.find(a => a.id === want) || list[0];
+  if (!pick || pick.id === current || busy()) { paintAudit(); return false; }
+  showAudit(pick.id);
+  return true;
+}
+
+function createAudit(name) {
+  const a = cleanAudit({ id: 'a' + newId(), name, created: Date.now() });
+  audits.set(a.id, a);
+  if (mode === 'db') {
+    pending.add(a.id);
+    db.doc(base + '/lists/audits/' + a.id).set(a)
+      .then(() => say('Saved'), () => say('Could not save the new task audit. Reload and try again.'))
+      .finally(() => pending.delete(a.id));
+  }
+  showAudit(a.id);
+}
+
+function onAudits(snap) {
+  const fresh = !(snap.metadata && snap.metadata.fromCache);
+  const seen = new Set();
+  for (const doc of snap.docs) {
+    const raw = doc.data();
+    if (!raw) continue;
+    const a = cleanAudit(Object.assign({}, raw, { id: raw.id || doc.id }));
+    seen.add(a.id);
+    audits.set(a.id, a);
+  }
+  if (fresh) for (const id of [...audits.keys()]) if (!seen.has(id) && !pending.has(id) && id !== current) audits.delete(id);
+  if (!chooseAudit()) paintAudit();
+}
+
+const namer = document.getElementById('namer');
+const nameBox = document.getElementById('audit-title');
+const namerNote = document.getElementById('namer-note');
+const prior = document.getElementById('prior');
+const show = (dlg) => { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); };
+document.getElementById('new-audit').addEventListener('click', () => {
+  nameBox.value = '';
+  nameBox.placeholder = 'Week of ' + new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  namerNote.textContent = '';
+  show(namer);
+  nameBox.focus();
+});
+document.getElementById('namer-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = nameBox.value.trim();
+  if (!name) { namerNote.textContent = 'Type a name first.'; nameBox.focus(); return; }
+  namer.close();
+  createAudit(name);
+  const top = tbody.querySelector('textarea');
+  if (top) top.focus();
+});
+document.getElementById('namer-cancel').addEventListener('click', () => namer.close());
+
+function paintPrior() {
+  const box = document.getElementById('audit-list');
+  box.textContent = '';
+  for (const a of auditList()) {
+    const n = a.id === current
+      ? [...rows.values()].filter(r => !isEmpty(r.d)).length
+      : [...store.values()].filter(d => auditOf(d) === a.id).length;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'audit-' + a.id;
+    b.setAttribute('aria-pressed', String(a.id === current));
+    const title = document.createElement('span'); title.className = 'audit-title'; title.textContent = a.name;
+    const meta = document.createElement('span'); meta.className = 'audit-meta';
+    const parts = [n + (n === 1 ? ' task' : ' tasks')];
+    if (a.created) parts.unshift(new Date(a.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }));
+    if (a.id === current) parts.push('open now');
+    meta.textContent = parts.join(', ');
+    b.append(title, meta);
+    b.addEventListener('click', () => { prior.close(); if (a.id !== current) showAudit(a.id); });
+    box.appendChild(b);
+  }
+}
+document.getElementById('prior-audits').addEventListener('click', () => { paintPrior(); show(prior); });
+document.getElementById('prior-close').addEventListener('click', () => prior.close());
+for (const dlg of [namer, prior]) dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+const openMenu = () => { for (const id of ['new-audit', 'prior-audits']) document.getElementById(id).disabled = false; };
+
 function loadLocal() {
-  let stored = [];
+  let stored = [], named = [];
   try { stored = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch (e) {}
-  if (Array.isArray(stored) && stored.length) {
-    for (const row of [...rows.values()]) if (isEmpty(row.d) && !row.dirty) removeRow(row, false);
-    for (const d of stored) if (d && d.id && !rows.has(String(d.id))) addRow(d, true);
+  try { named = JSON.parse(localStorage.getItem(AUDITS_KEY) || '[]'); } catch (e) {}
+  if (Array.isArray(stored)) for (const d of stored) if (d && d.id) store.set(String(d.id), clean(d));
+  if (Array.isArray(named)) for (const a of named) if (a && a.id) audits.set(String(a.id), cleanAudit(a));
+  if (!chooseAudit()) {
+    for (const row of [...rows.values()]) if (isEmpty(row.d) && !row.dirty && !row.tr.contains(document.activeElement)) removeRow(row, false);
+    for (const d of store.values()) if (auditOf(d) === current && !rows.has(d.id)) addRow(d, true);
     pad();
+    paintAudit();
   }
   say('Saved in this browser only');
   for (const row of rows.values()) if (row.dirty) flush(row);
+  openMenu();
 }
 
 async function connect() {
@@ -530,13 +723,15 @@ async function connect() {
   } catch (e) {}
   if (!d || !uid) { mode = 'local'; loadLocal(); return; }
   db = d; base = 'data/users/' + uid; mode = 'db';
-  window.claude.use('assets').then((a) => { assets = a; }, () => {});
+  assetsReady = window.claude.use('assets').catch(() => null);
+  openMenu();
   const slow = setTimeout(() => say('Saved tasks are slow to load. You can keep working.'), 10000);
   try {
     db.collection(base).onSnapshot(
       (snap) => { clearTimeout(slow); onSnapshot(snap); },
       () => { clearTimeout(slow); say('Could not load saved tasks. Reload to try again.'); }
     );
+    db.collection(base + '/lists/audits').onSnapshot(onAudits, () => say('Could not load your prior task audits. Reload to try again.'));
   } catch (e) { clearTimeout(slow); say('Could not load saved tasks. Reload to try again.'); }
   for (const row of rows.values()) if (row.dirty) flush(row);
 }

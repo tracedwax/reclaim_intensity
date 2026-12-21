@@ -1,0 +1,9 @@
+{
+  "name": "task-audit-page-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deps": "npm install --prefix ~/.cache/task-audit-test playwright-core",
+    "test": "node --test"
+  }
+}
