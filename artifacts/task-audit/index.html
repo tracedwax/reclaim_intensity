@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task audit</title>
+<meta name="claude:search" content="An interactive task audit grid in the style of a navy presentation slide. For each task you pick the energy it takes with a green, amber or red face, name the emotion you are avoiding, switch on outside tools such as a drink, music, a change of place or a body double, write a messy first step and assign a time. A weekly planning worksheet for ADHD brains, also known as a weekly task audit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* One visual world, taken from the slide: a navy board, a pale header band, white rules. Single theme by choice. */
+:root {
+  color-scheme: dark;
+  --navy: #0b1a4d;
+  --navy-deep: #060f33;
+  --paper: #e3e3e1;
+  --line: #f4f5fa;
+  --ink: #ffffff;
+  --muted: #9aa5cf;
+  --good: #58c777;
+  --meh: #f3a83a;
+  --bad: #f0554f;
+  --display: "Bebas Neue", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--navy-deep);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.35;
+  padding: 24px 16px 40px;
+}
+.board { max-width: 1180px; margin: 0 auto; background: var(--navy); }
+.title {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  padding: 18px 28px 12px;
+}
+h1 {
+  margin: 0; font-family: var(--display); font-weight: 400;
+  font-size: clamp(40px, 6vw, 64px); letter-spacing: 0.24em; line-height: 1;
+}
+.status { color: var(--muted); font-size: 14px; min-height: 1.35em; }
+.scroller { overflow-x: auto; }
+table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; }
+th {
+  background: var(--paper); color: var(--navy);
+  font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: 0.2em; line-height: 1.15;
+  padding: 14px 8px 10px; text-wrap: balance;
+  border: 2px solid var(--line); border-top: 0;
+}
+td { border: 2px solid var(--line); padding: 8px; vertical-align: middle; height: 92px; position: relative; }
+tr > :first-child { border-left: 0; }
+tr > :last-child { border-right: 0; }
+col.c-task { width: 18%; } col.c-energy { width: 16%; } col.c-emotion { width: 16%; }
+col.c-tools { width: 19%; } col.c-step { width: 18%; } col.c-time { width: 13%; }
+
+textarea, input[type="text"] {
+  width: 100%; background: transparent; color: var(--ink); border: 0; border-radius: 4px;
+  font: 500 16px/1.35 var(--body); padding: 6px; resize: none; overflow: hidden;
+}
+textarea { display: block; min-height: 3.2em; field-sizing: content; }
+::placeholder { color: var(--muted); opacity: 0.75; }
+textarea:hover, input[type="text"]:hover { background: rgba(255,255,255,0.05); }
+:focus-visible { outline: 2px solid var(--meh); outline-offset: 1px; }
+
+.picks { display: flex; justify-content: center; gap: 8px; }
+.picks button {
+  background: none; border: 0; padding: 2px; border-radius: 50%; cursor: pointer; line-height: 0;
+  opacity: 0.8; transition: opacity 0.12s, transform 0.12s;
+}
+.picks button svg { width: 42px; height: 42px; display: block; }
+.picks.chosen button { opacity: 0.25; }
+.picks button[aria-pressed="true"] { opacity: 1; transform: scale(1.12); }
+.picks button:hover { opacity: 1; }
+.tools button { border-radius: 8px; color: var(--good); }
+.tools button svg { width: 40px; height: 40px; }
+.tools button { opacity: 0.3; }
+.tools button[aria-pressed="true"] { transform: none; background: rgba(88,199,119,0.16); }
+.face-good { color: var(--good); } .face-meh { color: var(--meh); } .face-bad { color: var(--bad); }
+
+.remove {
+  position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0;
+  background: none; border: 0; border-radius: 4px; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  opacity: 0;
+}
+tr:hover .remove, .remove:focus-visible { opacity: 1; }
+.remove:hover { color: var(--bad); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 28px 20px; }
+.btn {
+  font-family: var(--display); font-size: 20px; letter-spacing: 0.16em; line-height: 1;
+  padding: 10px 16px 8px; border-radius: 4px; cursor: pointer;
+  background: var(--paper); color: var(--navy); border: 2px solid var(--paper);
+}
+.btn.quiet { background: transparent; color: var(--paper); }
+.btn:hover { filter: brightness(1.1); }
+.key { margin: 0 0 0 auto; color: var(--muted); font-size: 14px; max-width: 46ch; }
+.credit { max-width: 1180px; margin: 14px auto 0; color: var(--muted); font-size: 13px; }
+.credit a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .picks button { transition: none; } }
+@media (max-width: 600px) { .title, .foot { padding-left: 16px; padding-right: 16px; } .key { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main class="board">
+  <div class="title">
+    <h1>Task audit</h1>
+    <div class="status" id="status" role="status">Loading saved tasks</div>
+  </div>
+  <div class="scroller">
+    <table>
+      <colgroup>
+        <col class="c-task"><col class="c-energy"><col class="c-emotion"><col class="c-tools"><col class="c-step"><col class="c-time">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th scope="col">Energy required</th>
+          <th scope="col">Emotion avoiding</th>
+          <th scope="col">External tools</th>
+          <th scope="col">Messy step</th>
+          <th scope="col">Time assigned</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="foot">
+    <button class="btn" id="add" type="button">Add task</button>
+    <button class="btn quiet" id="copy" type="button">Copy plan</button>
+    <p class="key">Faces: green gives energy, amber just needs doing, red drains. Tools: snack or drink, music or sound, a change of place, a body double.</p>
+  </div>
+</main>
+<p class="credit">Grid from the Reclaim Intensity After Burnout webinar by <a href="https://ianmai.co">Ian Mai</a>.</p>
+<datalist id="emotions">
+  <option value="Dread"><option value="Anxiety"><option value="Overwhelm"><option value="Shame"><option value="Guilt">
+  <option value="Boredom"><option value="Frustration"><option value="Resentment"><option value="Pressure"><option value="Excitement">
+</datalist>
+
+<script>
+const face = (mouth) => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="20"></circle><circle cx="17" cy="19" r="1.6" fill="currentColor"></circle><circle cx="31" cy="19" r="1.6" fill="currentColor"></circle><path d="' + mouth + '"></path></svg>';
+const ENERGY = [
+  { k: 'energizing', label: 'Energizing', cls: 'face-good', svg: face('M15 28c2.5 4.5 5.5 6 9 6s6.500-1.500 9-6') },
+  { k: 'neutral', label: 'Neutral', cls: 'face-meh', svg: face('M16 31h16') },
+  { k: 'draining', label: 'Draining', cls: 'face-bad', svg: face('M15 34c2.500-4.500 5.500-6 9-6s6.500 1.500 9 6') }
+];
+const icon = (inner) => '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">' + inner + '</svg>';
+const TOOLS = [
+  { k: 'snack', label: 'Snack or drink', svg: icon('<path d="M27 3l8-2 1 3-6 1.500V11h8v5H10v-5h14V5.500z"></path><path d="M12 19h24l-3 26H15z"></path>') },
+  { k: 'sound', label: 'Music or sound', svg: icon('<path d="M24 5C12.400 5 4 13.700 4 25v13h5V25C9 16.500 15.200 10 24 10s15 6.500 15 15v13h5V25C44 13.700 35.600 5 24 5z"></path><rect x="8" y="26" width="10" height="18" rx="4"></rect><rect x="30" y="26" width="10" height="18" rx="4"></rect>') },
+  { k: 'place', label: 'Change of place', svg: icon('<path d="M24 5L4 22h6v21h11V30h6v13h11V22h6z"></path>') },
+  { k: 'double', label: 'Body double', svg: icon('<circle cx="15" cy="13" r="7"></circle><circle cx="33" cy="13" r="7"></circle><path d="M3 43V33c0-6 5-10 12-10s12 4 12 10v10zM29 43V33c0-3-1-5.500-2.800-7.600C28 24 30.300 23 33 23c7 0 12 4 12 10v10z"></path>') }
+];
+const FIELDS = [
+  { k: 'task', tag: 'textarea', label: 'Task', ph: 'What is the task?' },
+  { k: 'emotion', tag: 'input', label: 'Emotion avoiding', ph: 'Dread, shame, boredom' },
+  { k: 'step', tag: 'textarea', label: 'Messy step', ph: 'Open the doc and write three bullets' },
+  { k: 'time', tag: 'input', label: 'Time assigned', ph: 'Tue 9:00' }
+];
+const MIN_ROWS = 3;
+const LOCAL_KEY = 'task-audit-rows';
+
+const tbody = document.getElementById('rows');
+const statusEl = document.getElementById('status');
+const rows = new Map();
+let mode = 'pending';   // pending | db | local
+let db = null, base = '';
+
+const say = (text) => { statusEl.textContent = text; };
+const newId = () => 't' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const blank = () => ({ id: newId(), order: Date.now() + rows.size, task: '', energy: '', emotion: '', tools: [], step: '', time: '' });
+const isEmpty = (d) => !d.task && !d.energy && !d.emotion && !d.step && !d.time && !(d.tools && d.tools.length);
+const clean = (d) => ({
+  id: String(d.id), order: Number(d.order) || 0,
+  task: String(d.task || ''), energy: ENERGY.some(e => e.k === d.energy) ? d.energy : '',
+  emotion: String(d.emotion || ''), tools: Array.isArray(d.tools) ? d.tools.filter(t => TOOLS.some(x => x.k === t)) : [],
+  step: String(d.step || ''), time: String(d.time || '')
+});
+
+function grow(el) {
+  if (el.tagName !== 'TEXTAREA' || CSS.supports('field-sizing', 'content')) return;
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function paint(row, skipFocused) {
+  const d = row.d;
+  for (const f of FIELDS) {
+    const el = row.inputs[f.k];
+    if (skipFocused && el === document.activeElement) continue;
+    if (el.value !== d[f.k]) { el.value = d[f.k]; grow(el); }
+  }
+  row.energyBox.classList.toggle('chosen', !!d.energy);
+  for (const b of row.energyBtns) b.setAttribute('aria-pressed', String(b.dataset.k === d.energy));
+  for (const b of row.toolBtns) b.setAttribute('aria-pressed', String(d.tools.includes(b.dataset.k)));
+}
+
+function addRow(data, persisted) {
+  const d = clean(data);
+  const tr = document.createElement('tr');
+  const row = { id: d.id, d, tr, persisted: !!persisted, dirty: false, saving: false, again: false, timer: 0, inputs: {}, energyBtns: [], toolBtns: [] };
+
+  const field = (f) => {
+    const el = document.createElement(f.tag);
+    if (f.tag === 'input') el.type = 'text'; else el.rows = 2;
+    el.id = d.id + '-' + f.k;
+    el.placeholder = f.ph;
+    el.setAttribute('aria-label', f.label);
+    if (f.k === 'emotion') el.setAttribute('list', 'emotions');
+    el.addEventListener('input', () => { row.d[f.k] = el.value; grow(el); touch(row); });
+    el.addEventListener('blur', () => flush(row));
+    row.inputs[f.k] = el;
+    const td = document.createElement('td');
+    td.appendChild(el);
+    return td;
+  };
+  const picks = (list, cls, onPick, store) => {
+    const box = document.createElement('div');
+    box.className = 'picks ' + cls;
+    for (const item of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = d.id + '-' + item.k;
+      b.dataset.k = item.k;
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
+      if (item.cls) b.className = item.cls;
+      b.innerHTML = item.svg;   // fixed markup from this file, never saved data
+      b.addEventListener('click', () => { onPick(item.k); paint(row, true); touch(row); flush(row); });
+      store.push(b);
+      box.appendChild(b);
+    }
+    const td = document.createElement('td');
+    td.appendChild(box);
+    return [td, box];
+  };
+
+  const [energyTd, energyBox] = picks(ENERGY, 'energy', (k) => { row.d.energy = row.d.energy === k ? '' : k; }, row.energyBtns);
+  row.energyBox = energyBox;
+  const [toolsTd] = picks(TOOLS, 'tools', (k) => {
+    row.d.tools = row.d.tools.includes(k) ? row.d.tools.filter(t => t !== k) : row.d.tools.concat(k);
+  }, row.toolBtns);
+
+  const timeTd = field(FIELDS[3]);
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'remove'; x.textContent = '\u00d7';
+  x.id = d.id + '-remove';
+  x.setAttribute('aria-label', 'Delete this task');
+  x.addEventListener('click', () => removeRow(row, true));
+  timeTd.appendChild(x);
+
+  tr.append(field(FIELDS[0]), energyTd, field(FIELDS[1]), toolsTd, field(FIELDS[2]), timeTd);
+  rows.set(d.id, row);
+  const after = [...rows.values()].filter(r => r !== row && r.d.order > d.order).sort((a, b) => a.d.order - b.d.order)[0];
+  tbody.insertBefore(tr, after ? after.tr : null);
+  paint(row, false);
+  return row;
+}
+
+function pad() { while (rows.size < MIN_ROWS) addRow(blank(), false); }
+
+function removeRow(row, byUser) {
+  clearTimeout(row.timer);
+  rows.delete(row.id);
+  row.tr.remove();
+  if (byUser) {
+    if (mode === 'db' && row.persisted) {
+      db.doc(base + '/' + row.id).delete().then(() => say('Saved'), () => say('Could not delete that task. Reload and try again.'));
+    }
+    if (mode === 'local') writeLocal();
+    pad();
+  }
+}
+
+function touch(row) {
+  row.dirty = true;
+  say(mode === 'pending' ? 'Waiting to save' : 'Saving');
+  clearTimeout(row.timer);
+  row.timer = setTimeout(() => flush(row), 600);
+}
+
+function writeLocal() {
+  try {
+    const keep = [...rows.values()].map(r => r.d).filter(d => !isEmpty(d));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(keep));
+    say('Saved in this browser only');
+  } catch (e) {
+    say('This browser will not save. Use Copy plan before you close the page.');
+  }
+}
+
+async function flush(row) {
+  clearTimeout(row.timer);
+  if (!row.dirty || !rows.has(row.id)) return;
+  if (mode === 'pending') return;
+  if (mode === 'local') { row.dirty = false; writeLocal(); return; }
+  if (row.saving) { row.again = true; return; }
+  if (isEmpty(row.d) && !row.persisted) { row.dirty = false; say('Saved'); return; }
+  row.saving = true;
+  row.dirty = false;
+  try {
+    await db.doc(base + '/' + row.id).set(clean(row.d));
+    row.persisted = true;
+    if (![...rows.values()].some(r => r.dirty)) say('Saved');
+  } catch (e) {
+    row.dirty = true;
+    say('Could not save. Your edits stay on this page. Use Copy plan to keep them.');
+  } finally {
+    row.saving = false;
+    if (row.again) { row.again = false; row.dirty = true; flush(row); }
+  }
+}
+
+function onSnapshot(snap) {
+  const seen = new Set();
+  for (const doc of snap.docs) {
+    const raw = doc.data();
+    if (!raw) continue;
+    const d = clean(Object.assign({}, raw, { id: raw.id || doc.id }));
+    if (!d.id || d.id === 'undefined') continue;
+    seen.add(d.id);
+    const row = rows.get(d.id);
+    if (!row) addRow(d, true);
+    else if (!row.dirty && !row.saving) { row.d = d; row.persisted = true; paint(row, true); }
+  }
+  const fresh = !(snap.metadata && snap.metadata.fromCache);
+  for (const row of [...rows.values()]) {
+    const idle = !row.dirty && !row.saving && !row.tr.contains(document.activeElement);
+    if (!idle) continue;
+    if (fresh && row.persisted && !seen.has(row.id)) removeRow(row, false);
+    else if (!row.persisted && isEmpty(row.d) && rows.size > MIN_ROWS) removeRow(row, false);
+  }
+  pad();
+  if (![...rows.values()].some(r => r.dirty || r.saving)) say('Saved');
+}
+
+function loadLocal() {
+  let stored = [];
+  try { stored = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch (e) {}
+  if (Array.isArray(stored) && stored.length) {
+    for (const row of [...rows.values()]) if (isEmpty(row.d) && !row.dirty) removeRow(row, false);
+    for (const d of stored) if (d && d.id && !rows.has(String(d.id))) addRow(d, true);
+    pad();
+  }
+  say('Saved in this browser only');
+  for (const row of rows.values()) if (row.dirty) flush(row);
+}
+
+async function connect() {
+  let d = null, uid = null;
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      const [dbNs, userNs] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      d = dbNs;
+      uid = userNs ? await userNs.id() : null;
+    }
+  } catch (e) {}
+  if (!d || !uid) { mode = 'local'; loadLocal(); return; }
+  db = d; base = 'data/users/' + uid; mode = 'db';
+  const slow = setTimeout(() => say('Saved tasks are slow to load. You can keep working.'), 10000);
+  try {
+    db.collection(base).onSnapshot(
+      (snap) => { clearTimeout(slow); onSnapshot(snap); },
+      () => { clearTimeout(slow); say('Could not load saved tasks. Reload to try again.'); }
+    );
+  } catch (e) { clearTimeout(slow); say('Could not load saved tasks. Reload to try again.'); }
+  for (const row of rows.values()) if (row.dirty) flush(row);
+}
+
+function planRows() {
+  const name = (list, k) => (list.find(x => x.k === k) || {}).label || '';
+  return [...rows.values()].map(r => r.d).filter(d => !isEmpty(d)).sort((a, b) => a.order - b.order).map(d => ({
+    'Task': d.task, 'Energy required': name(ENERGY, d.energy), 'Emotion avoiding': d.emotion,
+    'External tools': d.tools.map(t => name(TOOLS, t)).join(', '), 'Messy step': d.step, 'Time assigned': d.time
+  }));
+}
+
+document.getElementById('add').addEventListener('click', () => {
+  const row = addRow(blank(), false);
+  row.inputs.task.focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const list = planRows();
+  const heads = ['Task', 'Energy required', 'Emotion avoiding', 'External tools', 'Messy step', 'Time assigned'];
+  const cell = (s) => String(s).replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ');
+  const md = ['| ' + heads.join(' | ') + ' |', '|' + heads.map(() => '---').join('|') + '|']
+    .concat(list.map(r => '| ' + heads.map(h => cell(r[h])).join(' | ') + ' |')).join('\n');
+  try { await navigator.clipboard.writeText(md); say(list.length ? 'Plan copied as a table' : 'Nothing to copy yet'); }
+  catch (e) { say('Copy was blocked. Select the grid and copy it by hand.'); }
+});
+addEventListener('claude:export', (e) => { try { e.detail.setRows('#rows', planRows()); } catch (err) {} });
+
+pad();
+connect();
+</script>
+</body>
+</html>
