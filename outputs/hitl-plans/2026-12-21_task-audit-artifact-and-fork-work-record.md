@@ -14,7 +14,7 @@ fork, `~/workspace/non-oss/tracedwax/reclaim_intensity`.
 - [x] **Step 1 [COMPUTER] Clone the upstream repo into the oss folder**
   Commit: no file changes
 
-**✅ Result:** Ran `git clone git@github.com:wiredformore/reclaim_intensity.git`
+**Result:** Ran `git clone git@github.com:wiredformore/reclaim_intensity.git`
 inside `~/workspace/oss/wiredformore/`, with an HTTPS fallback that was not
 needed. `git log -1 --format='%h %s'` printed `8e3d506 Add files via upload`.
 The clone is outside this fork, so this fork has no file changes from it.
@@ -34,7 +34,7 @@ and read back its head commit.
 - [x] **Step 2 [COMPUTER] Check that the repo manifest covers the new clone**
   Commit: no file changes
 
-**✅ Result:** Ran `grep` for `"repos"` entries in
+**Result:** Ran `grep` for `"repos"` entries in
 `my-bfc-life/outputs/tags/tgl-repo-routing.json`. Line 580 holds the glob
 `~/workspace/oss/*/*`, and line 578 holds `~/workspace/non-oss/tracedwax/*`.
 Both the oss clone and the later fork clone are covered. The manifest was left
@@ -55,7 +55,7 @@ no manifest edit was needed.
 - [x] **Step 3 [COMPUTER] Read the repo and identify the slide in the screenshot**
   Commit: no file changes
 
-**✅ Result:** Ran `git ls-files` in the oss clone: `README.md`, two `.skill`
+**Result:** Ran `git ls-files` in the oss clone: `README.md`, two `.skill`
 downloads and two `SKILL.md` files under `reclaim-intensity-repo/skills/`
 (`eft-generator`, `weekly-task-audit`). Read `README.md` and
 `skills/weekly-task-audit/SKILL.md` in full. The screenshot shows page 22 of 29
@@ -80,13 +80,13 @@ artifact, only the two chat skills.
 - [x] **Step 4 [COMPUTER] Fork the repo to tracedwax and clone the fork**
   Commit: no file changes
 
-**✅ Result:** Ran `gh repo fork wiredformore/reclaim_intensity --clone=false`,
+**Result:** Ran `gh repo fork wiredformore/reclaim_intensity --clone=false`,
 which printed `https://github.com/tracedwax/reclaim_intensity`. Cloned it over
 SSH to `~/workspace/non-oss/tracedwax/reclaim_intensity` and added the remote
 `upstream` at `https://github.com/wiredformore/reclaim_intensity.git`. The
 clone was on `main` at `8e3d506`. The fork itself is a GitHub action and made
 no commit.
-⚠️ Judgment call: the fork went under `non-oss/tracedwax/` because it is
+Judgment call: the fork went under `non-oss/tracedwax/` because it is
 Trace's own repo, while the untouched upstream clone stays under `oss/`.
 
 📎 Transcript Summary: Forked the repo on GitHub as tracedwax, cloned the fork
@@ -104,7 +104,7 @@ account switch.
 - [x] **Step 5 [COMPUTER] Read the artifact server's rules and choose how rows are saved**
   Commit: no file changes
 
-**✅ Result:** Called the artifact server's `guide` with intent `other`, then
+**Result:** Called the artifact server's `guide` with intent `other`, then
 its `pages` and `design` topics, then `describe_capabilities` for `db`. None of
 the ten artifact types fits a worksheet a person types into, so the page is a
 plain page. The rules say browser storage is not for state that must last, so
@@ -127,17 +127,17 @@ publish, and a private path needs `user` declared beside it.
 - [x] **Step 6 [COMPUTER] Write the task audit page**
   Commit: `01d501a`
 
-**✅ Result:** Wrote `artifacts/task-audit/index.html`: one HTML file with
+**Result:** Wrote `artifacts/task-audit/index.html`: one HTML file with
 inline CSS and JavaScript. It commits to the slide's look (navy board, pale
 header band, white rules, wide condensed capitals in Bebas Neue). Each row has
 a task box, three face buttons for energy, an emotion box with a list of the
 skill's ten emotions, four tool buttons, a messy step box and a time box.
 "Add task" adds a row, a small cross deletes one and "Copy plan" copied a
 Markdown table. Committed and pushed to `origin main`.
-⚠️ Judgment call: the slide shows three tool icons and the page has four
+Judgment call: the slide shows three tool icons and the page has four
 (snack or drink, music or sound, change of place, body double), to match the
 skill's focus cave list.
-⚠️ Judgment call: no recs records exist in this fork, so the commit's
+Judgment call: no recs records exist in this fork, so the commit's
 `Records:` line says `none` for all four kinds.
 
 📎 Transcript Summary: Wrote the interactive grid as one HTML page in the fork
@@ -155,7 +155,7 @@ saving was untested at this point.
 - [x] **Step 7 [COMPUTER] Create the artifact and declare db and user**
   Commit: no file changes
 
-**✅ Result:** Called `publish_files` with `index.html`, title "Task audit" and
+**Result:** Called `publish_files` with `index.html`, title "Task audit" and
 icon "checklist". It returned slug 7f7e3cf3-3ebc-4e32-a5c0-b13bd78b9277, URL
 https://claude.ai/artifact/Gk7n2f4mxmDtn3wyrTSNLE and read value "owner", with
 a warning that the page used `db` without declaring it. Called
@@ -178,7 +178,7 @@ new version published over the last one.
 - [x] **Step 8 [COMPUTER] Find the Desktop screenshot and work past two failed image tools**
   Commit: no file changes
 
-**✅ Result:** Trace reported that "Copy plan" pasted into a Google Doc as lines
+**Result:** Trace reported that "Copy plan" pasted into a Google Doc as lines
 of pipes, and asked for a hint about the faces, for image drop and upload on
 the emotion, and for the GIF stills from "Screenshot 2026-12-21 at
 10.09.15 AM" on the Desktop. Found the file (4112 by 2658 pixels, 5.1 MB).
@@ -204,7 +204,7 @@ PM, so match them with a glob and never by a typed name.
 - [x] **Step 9 [COMPUTER] Crop ten stills out of the screenshot**
   Commit: `ab3eada`
 
-**✅ Result:** Ran one `ffmpeg` crop per tile, with coordinates measured on a
+**Result:** Ran one `ffmpeg` crop per tile, with coordinates measured on a
 2000-pixel-wide copy and scaled by 2.056, each scaled to 360 pixels wide. Wrote
 ten JPEG files, 5 to 16 KB each, to `artifacts/task-audit/moods/`: `burnout`,
 `zen`, `this-is-fine`, `worn-out`, `no-clay`, `like-butter`, `coming-together`,
@@ -228,7 +228,7 @@ screenshot. They are small still frames, never the moving GIFs.
 - [x] **Step 10 [COMPUTER] Add the image picker, the hint line and the table copy to the page**
   Commit: `ab3eada`
 
-**✅ Result:** Changed `artifacts/task-audit/index.html` with one scripted
+**Result:** Changed `artifacts/task-audit/index.html` with one scripted
 batch of exact replacements, each asserted to match once, then ran
 `node --check` on the page's script: it parsed. Changes:
 • A line above the grid says the faces and icons are buttons.
@@ -241,7 +241,7 @@ small `data:` image when the page saves to the browser only.
 • "Copy plan" now puts an HTML table on the clipboard with tab-separated text
 as the plain form, and falls back to selecting a hidden table and
 `execCommand('copy')`. Mood images go into the table as small `data:` images.
-⚠️ Judgment call: a drop of an image from another website carries no file, and
+Judgment call: a drop of an image from another website carries no file, and
 the page cannot fetch other hosts, so the page tells the viewer to save the
 image first.
 
@@ -260,7 +260,7 @@ reads Markdown as plain lines, which is why the first copy failed.
 - [x] **Step 11 [COMPUTER] Declare assets and update the artifact with eleven files**
   Commit: no file changes
 
-**✅ Result:** Failure: `declare_capabilities` returned HTTP 422, because the
+**Result:** Failure: `declare_capabilities` returned HTTP 422, because the
 artifact's read value had become "public" since the first publish and the call
 did not say so. Trace had shared it. Fix: repeated the call with shared_live
 "public" and the title "Task audit". It declared assets, db and user. Then
@@ -283,7 +283,7 @@ shared_live "public" and the artifact's title.
 - [x] **Step 12 [COMPUTER] Commit and push the page changes and the ten stills**
   Commit: `ab3eada`
 
-**✅ Result:** Ran `git add artifacts/task-audit`, committed as "Add mood
+**Result:** Ran `git add artifacts/task-audit`, committed as "Add mood
 images and table copy to task audit" and pushed to `origin main`.
 `git log -1 --format='%h %s'` printed `ab3eada Add mood images and table copy
 to task audit`. The second version of the page was also not opened in a
@@ -304,7 +304,7 @@ are public once pushed.
 - [x] **Step 13 [COMPUTER] Resolve the conversation log and look for an earlier work record**
   Commit: no file changes
 
-**✅ Result:** Read `~/.claude/skills/_shared/hitl-plan-execution.md`,
+**Result:** Read `~/.claude/skills/_shared/hitl-plan-execution.md`,
 `chat-session-sources.md` and the `create-hitl-plan` skill. Ran
 `session_logs.py find 6eef5bfb-22e2-49f6-a252-8a81921c9b12`, which resolved the
 log under
@@ -333,7 +333,7 @@ fifth turn, where the log files the agent's words about them.
 - [x] **Step 14 [COMPUTER] Make the emotion box wrap and add emotion word buttons**
   Commit: `c0b77dc`
 
-**✅ Result:** While this record was being written, Trace sent a screenshot of
+**Result:** While this record was being written, Trace sent a screenshot of
 the page with the emotion hint cut off at the cell's edge. The emotion box was
 a one-line `input`, which cannot wrap. Changed it to a `textarea` in
 `artifacts/task-audit/index.html`. A `textarea` cannot carry a `datalist`, so
@@ -359,7 +359,7 @@ needs a `textarea`, which gives up the built-in suggestion list.
 - [x] **Step 15 [COMPUTER] Commit this plan**
   Commit: `7befc6c`
 
-**✅ Result:** Wrote this file with its own commit lines empty, committed it,
+**Result:** Wrote this file with its own commit lines empty, committed it,
 pushed to `origin main`, read the SHA back with `git log -1 --format=%h` and
 stamped it here in a second commit.
 
@@ -378,7 +378,7 @@ second pass, after git prints it.
 - [x] **Step 16 [COMPUTER] Capture Context**
   Commit: `7befc6c`
 
-**✅ Result:** Wrote the resumption block below: commits, files, changes
+**Result:** Wrote the resumption block below: commits, files, changes
 outside git, key facts, decisions, failures and where to resume.
 
 📎 Transcript Summary: Wrote the resumption block so a new session in the fork
@@ -396,7 +396,7 @@ the facts a new session needs before it can publish again.
 - [x] **Step 17 [COMPUTER] Extract chat transcript**
   Commit: `7befc6c`
 
-**✅ Result:** Wrote the verbatim transcript below from the `parse_log_turns`
+**Result:** Wrote the verbatim transcript below from the `parse_log_turns`
 output of the resolved log, in order, with tool runs in parentheses.
 
 📎 Transcript Summary: Copied each user turn and the agent's text from the log
