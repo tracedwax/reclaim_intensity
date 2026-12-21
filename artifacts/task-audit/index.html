@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task audit</title>
-<meta name="claude:search" content="An interactive task audit grid in the style of a navy presentation slide. For each task you pick the energy it takes with a green, amber or red face, name the emotion you are avoiding, switch on outside tools such as a drink, music, a change of place or a body double, write a messy first step and assign a time. A weekly planning worksheet for ADHD brains, also known as a weekly task audit.">
+<meta name="claude:search" content="An interactive task audit grid in the style of a navy presentation slide. For each task you pick the energy it takes with a green, amber or red face, name the emotion you are avoiding, switch on outside tools such as a drink, music, a change of place or a body double, add a mood image by picking a built-in reaction picture or dropping, pasting or uploading your own, write a messy first step and assign a time. Copy plan puts a table on the clipboard for a document. A weekly planning worksheet for ADHD brains, also known as a weekly task audit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -81,6 +81,36 @@ textarea:hover, input[type="text"]:hover { background: rgba(255,255,255,0.05); }
 .tools button[aria-pressed="true"] { transform: none; background: rgba(88,199,119,0.16); }
 .face-good { color: var(--good); } .face-meh { color: var(--meh); } .face-bad { color: var(--bad); }
 
+.how { margin: 0; padding: 0 28px 14px; color: var(--paper); font-size: 15px; max-width: 110ch; }
+.how b { font-weight: 600; color: var(--ink); }
+.mood {
+  display: block; width: 100%; margin: 0 0 4px; padding: 0; cursor: pointer;
+  background: none; border: 1px dashed var(--muted); border-radius: 4px; color: var(--muted);
+  font: 500 13px/1 var(--body); overflow: hidden;
+}
+.mood span { display: block; padding: 7px 4px; }
+.mood img { display: block; width: 100%; height: 84px; object-fit: cover; }
+.mood.has { border-style: solid; border-color: var(--line); }
+.mood.has span, .mood:not(.has) img { display: none; }
+.mood:hover { color: var(--ink); border-color: var(--ink); }
+td.dropping { background: rgba(88,199,119,0.2); }
+dialog {
+  width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--navy); color: var(--ink); border: 2px solid var(--line); border-radius: 6px; padding: 20px;
+}
+dialog::backdrop { background: rgba(3, 8, 28, 0.7); }
+dialog h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0.16em; line-height: 1.1; }
+dialog p { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.presets button {
+  padding: 0; background: var(--navy-deep); border: 2px solid transparent; border-radius: 4px; overflow: hidden;
+  color: var(--paper); font: 500 13px/1.2 var(--body); cursor: pointer; text-align: left;
+}
+.presets button:hover, .presets button[aria-pressed="true"] { border-color: var(--meh); }
+.presets img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.presets span { display: block; padding: 6px 8px 7px; }
+.picker-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
 .remove {
   position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0;
   background: none; border: 0; border-radius: 4px; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
@@ -97,11 +127,10 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
 }
 .btn.quiet { background: transparent; color: var(--paper); }
 .btn:hover { filter: brightness(1.1); }
-.key { margin: 0 0 0 auto; color: var(--muted); font-size: 14px; max-width: 46ch; }
 .credit { max-width: 1180px; margin: 14px auto 0; color: var(--muted); font-size: 13px; }
 .credit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .picks button { transition: none; } }
-@media (max-width: 600px) { .title, .foot { padding-left: 16px; padding-right: 16px; } .key { margin-left: 0; } }
+@media (max-width: 600px) { .title, .foot, .how { padding-left: 16px; padding-right: 16px; } }
 </style>
 </head>
 <body>
@@ -110,6 +139,7 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
     <h1>Task audit</h1>
     <div class="status" id="status" role="status">Loading saved tasks</div>
   </div>
+  <p class="how"><b>Click a face</b> to set the energy a task takes: green gives energy, amber just needs doing, red drains. Click it again to clear it. <b>Click an icon</b> to switch a tool on: snack or drink, music or sound, a change of place, a body double. <b>Add an image</b> for the emotion: pick one, or drop or paste your own onto the cell.</p>
   <div class="scroller">
     <table>
       <colgroup>
@@ -131,10 +161,20 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
   <div class="foot">
     <button class="btn" id="add" type="button">Add task</button>
     <button class="btn quiet" id="copy" type="button">Copy plan</button>
-    <p class="key">Faces: green gives energy, amber just needs doing, red drains. Tools: snack or drink, music or sound, a change of place, a body double.</p>
   </div>
 </main>
 <p class="credit">Grid from the Reclaim Intensity After Burnout webinar by <a href="https://ianmai.co">Ian Mai</a>.</p>
+<dialog id="picker" aria-labelledby="picker-h">
+  <h2 id="picker-h">Image for the emotion</h2>
+  <div class="presets" id="presets"></div>
+  <div class="picker-actions">
+    <button class="btn" id="mood-upload" type="button">Upload an image</button>
+    <button class="btn quiet" id="mood-none" type="button">No image</button>
+    <button class="btn quiet" id="mood-close" type="button">Close</button>
+  </div>
+  <input type="file" id="mood-file" accept="image/*" hidden>
+  <p>You can also drop an image file on the emotion cell, or click the emotion box and paste an image.</p>
+</dialog>
 <datalist id="emotions">
   <option value="Dread"><option value="Anxiety"><option value="Overwhelm"><option value="Shame"><option value="Guilt">
   <option value="Boredom"><option value="Frustration"><option value="Resentment"><option value="Pressure"><option value="Excitement">
@@ -160,6 +200,12 @@ const FIELDS = [
   { k: 'step', tag: 'textarea', label: 'Messy step', ph: 'Open the doc and write three bullets' },
   { k: 'time', tag: 'input', label: 'Time assigned', ph: 'Tue 9:00' }
 ];
+const PRESETS = [
+  { k: 'burnout', label: 'Burnout' }, { k: 'zen', label: 'Zen' }, { k: 'this-is-fine', label: 'This is fine' },
+  { k: 'worn-out', label: 'Worn out' }, { k: 'no-clay', label: 'No bricks without clay' }, { k: 'like-butter', label: 'Like butter' },
+  { k: 'coming-together', label: 'Coming together' }, { k: 'time-for-war', label: 'Time for war' },
+  { k: 'hold-on', label: 'Hold on' }, { k: 'part-of-the-plan', label: 'All part of the plan' }
+];
 const MIN_ROWS = 3;
 const LOCAL_KEY = 'task-audit-rows';
 
@@ -167,16 +213,24 @@ const tbody = document.getElementById('rows');
 const statusEl = document.getElementById('status');
 const rows = new Map();
 let mode = 'pending';   // pending | db | local
-let db = null, base = '';
+let db = null, base = '', assets = null;
 
 const say = (text) => { statusEl.textContent = text; };
 const newId = () => 't' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const blank = () => ({ id: newId(), order: Date.now() + rows.size, task: '', energy: '', emotion: '', tools: [], step: '', time: '' });
-const isEmpty = (d) => !d.task && !d.energy && !d.emotion && !d.step && !d.time && !(d.tools && d.tools.length);
+const blank = () => ({ id: newId(), order: Date.now() + rows.size, task: '', energy: '', emotion: '', mood: '', tools: [], step: '', time: '' });
+const isEmpty = (d) => !d.task && !d.energy && !d.emotion && !d.mood && !d.step && !d.time && !(d.tools && d.tools.length);
+// A mood is "preset:<name>", "asset:<id>" for an upload, or a small data: image when the page saves to the browser only.
+function moodSrc(m) {
+  m = String(m || '');
+  if (m.startsWith('preset:')) return PRESETS.some(p => p.k === m.slice(7)) ? 'moods/' + m.slice(7) + '.jpg' : '';
+  if (m.startsWith('asset:')) return /^[\w.-]+$/.test(m.slice(6)) ? '/_blob/' + m.slice(6) : '';
+  return m.startsWith('data:image/') ? m : '';
+}
+const moodLabel = (m) => { const p = PRESETS.find(x => 'preset:' + x.k === m); return p ? p.label : 'Your image'; };
 const clean = (d) => ({
   id: String(d.id), order: Number(d.order) || 0,
   task: String(d.task || ''), energy: ENERGY.some(e => e.k === d.energy) ? d.energy : '',
-  emotion: String(d.emotion || ''), tools: Array.isArray(d.tools) ? d.tools.filter(t => TOOLS.some(x => x.k === t)) : [],
+  emotion: String(d.emotion || ''), mood: moodSrc(d.mood) ? String(d.mood) : '', tools: Array.isArray(d.tools) ? d.tools.filter(t => TOOLS.some(x => x.k === t)) : [],
   step: String(d.step || ''), time: String(d.time || '')
 });
 
@@ -193,6 +247,11 @@ function paint(row, skipFocused) {
     if (skipFocused && el === document.activeElement) continue;
     if (el.value !== d[f.k]) { el.value = d[f.k]; grow(el); }
   }
+  const src = moodSrc(d.mood);
+  row.moodBtn.classList.toggle('has', !!src);
+  if (src) { if (row.moodImg.getAttribute('src') !== src) row.moodImg.src = src; row.moodImg.alt = moodLabel(d.mood); }
+  else row.moodImg.removeAttribute('src');
+  row.moodBtn.setAttribute('aria-label', src ? 'Change the image: ' + moodLabel(d.mood) : 'Add an image for the emotion');
   row.energyBox.classList.toggle('chosen', !!d.energy);
   for (const b of row.energyBtns) b.setAttribute('aria-pressed', String(b.dataset.k === d.energy));
   for (const b of row.toolBtns) b.setAttribute('aria-pressed', String(d.tools.includes(b.dataset.k)));
@@ -252,13 +311,106 @@ function addRow(data, persisted) {
   x.addEventListener('click', () => removeRow(row, true));
   timeTd.appendChild(x);
 
-  tr.append(field(FIELDS[0]), energyTd, field(FIELDS[1]), toolsTd, field(FIELDS[2]), timeTd);
+  const emotionTd = field(FIELDS[1]);
+  const mb = document.createElement('button');
+  mb.type = 'button'; mb.className = 'mood'; mb.id = d.id + '-mood';
+  const mi = document.createElement('img');
+  const ms = document.createElement('span'); ms.textContent = 'Add image';
+  mb.append(mi, ms);
+  mb.addEventListener('click', () => openPicker(row));
+  emotionTd.prepend(mb);
+  row.moodBtn = mb; row.moodImg = mi;
+  emotionTd.addEventListener('dragover', (e) => { e.preventDefault(); emotionTd.classList.add('dropping'); });
+  emotionTd.addEventListener('dragleave', () => emotionTd.classList.remove('dropping'));
+  emotionTd.addEventListener('drop', (e) => {
+    e.preventDefault(); emotionTd.classList.remove('dropping');
+    const file = [...(e.dataTransfer ? e.dataTransfer.files : [])].find(f => f.type.startsWith('image/'));
+    if (file) setMoodFile(row, file);
+    else say('That drop had no image file. Save the image to your computer, then drop the file.');
+  });
+  row.inputs.emotion.addEventListener('paste', (e) => {
+    const file = [...(e.clipboardData ? e.clipboardData.files : [])].find(f => f.type.startsWith('image/'));
+    if (file) { e.preventDefault(); setMoodFile(row, file); }
+  });
+
+  tr.append(field(FIELDS[0]), energyTd, emotionTd, toolsTd, field(FIELDS[2]), timeTd);
   rows.set(d.id, row);
   const after = [...rows.values()].filter(r => r !== row && r.d.order > d.order).sort((a, b) => a.d.order - b.d.order)[0];
   tbody.insertBefore(tr, after ? after.tr : null);
   paint(row, false);
   return row;
 }
+
+function setMood(row, mood) {
+  if (!rows.has(row.id)) return;
+  row.d.mood = mood;
+  paint(row, true); touch(row); flush(row);
+}
+
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+
+async function setMoodFile(row, file) {
+  if (!file || !file.type.startsWith('image/')) { say('That file is not an image.'); return; }
+  if (mode === 'pending') { say('Still connecting. Add the image again in a moment.'); return; }
+  if (mode === 'local') {
+    try { setMood(row, await shrink(file)); } catch (e) { say('This browser could not read that image.'); }
+    return;
+  }
+  if (!assets) { say('Uploads are not ready on this page. Pick one of the built-in images.'); return; }
+  if (file.size > 8 * 1024 * 1024) { say('That image is over 8 MB. Use a smaller one.'); return; }
+  say('Uploading the image');
+  try {
+    const up = await assets.upload(file);
+    setMood(row, 'asset:' + up.id);
+  } catch (e) { say(e && e.message ? e.message : 'The upload failed. Try again.'); }
+}
+
+const picker = document.getElementById('picker');
+const fileInput = document.getElementById('mood-file');
+let pickerRow = null;
+const presetBtns = PRESETS.map(p => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'preset-' + p.k;
+  const img = document.createElement('img'); img.src = 'moods/' + p.k + '.jpg'; img.alt = ''; img.loading = 'lazy';
+  const cap = document.createElement('span'); cap.textContent = p.label;
+  b.append(img, cap);
+  b.addEventListener('click', () => { if (pickerRow) setMood(pickerRow, 'preset:' + p.k); picker.close(); });
+  document.getElementById('presets').appendChild(b);
+  return b;
+});
+function openPicker(row) {
+  pickerRow = row;
+  PRESETS.forEach((p, i) => presetBtns[i].setAttribute('aria-pressed', String(row.d.mood === 'preset:' + p.k)));
+  if (typeof picker.showModal === 'function') picker.showModal(); else picker.setAttribute('open', '');
+}
+document.getElementById('mood-upload').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  fileInput.value = '';
+  if (file && pickerRow) setMoodFile(pickerRow, file);
+  picker.close();
+});
+document.getElementById('mood-none').addEventListener('click', () => { if (pickerRow) setMood(pickerRow, ''); picker.close(); });
+document.getElementById('mood-close').addEventListener('click', () => picker.close());
+picker.addEventListener('click', (e) => { if (e.target === picker) picker.close(); });
+// A file dropped outside an emotion cell must not replace the page.
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => e.preventDefault());
 
 function pad() { while (rows.size < MIN_ROWS) addRow(blank(), false); }
 
@@ -360,6 +512,7 @@ async function connect() {
   } catch (e) {}
   if (!d || !uid) { mode = 'local'; loadLocal(); return; }
   db = d; base = 'data/users/' + uid; mode = 'db';
+  window.claude.use('assets').then((a) => { assets = a; }, () => {});
   const slow = setTimeout(() => say('Saved tasks are slow to load. You can keep working.'), 10000);
   try {
     db.collection(base).onSnapshot(
@@ -382,14 +535,88 @@ document.getElementById('add').addEventListener('click', () => {
   const row = addRow(blank(), false);
   row.inputs.task.focus();
 });
-document.getElementById('copy').addEventListener('click', async () => {
+const HEADS = ['Task', 'Energy required', 'Emotion avoiding', 'External tools', 'Messy step', 'Time assigned'];
+const ENERGY_INK = { Energizing: '#2e8b4a', Neutral: '#b36b00', Draining: '#c62828' };
+
+// A small copy of a row's mood image that a document can hold, or '' when the browser will not hand it over.
+function moodData(img) {
+  try {
+    if (!img.getAttribute('src') || !img.naturalWidth) return '';
+    const c = document.createElement('canvas');
+    c.width = 200; c.height = Math.max(1, Math.round(200 * img.naturalHeight / img.naturalWidth));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } catch (e) { return ''; }
+}
+
+function planTable() {
+  const table = document.createElement('table');
+  table.setAttribute('border', '1');
+  table.style.cssText = 'border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt';
+  const cellCss = 'border:1px solid #0b1a4d;padding:6px 8px;vertical-align:top';
+  const head = table.insertRow();
+  for (const h of HEADS) {
+    const th = document.createElement('th');
+    th.textContent = h;
+    th.style.cssText = cellCss + ';background:#0b1a4d;color:#ffffff;text-align:left';
+    head.appendChild(th);
+  }
+  const live = [...rows.values()].filter(r => !isEmpty(r.d)).sort((a, b) => a.d.order - b.d.order);
   const list = planRows();
-  const heads = ['Task', 'Energy required', 'Emotion avoiding', 'External tools', 'Messy step', 'Time assigned'];
-  const cell = (s) => String(s).replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ');
-  const md = ['| ' + heads.join(' | ') + ' |', '|' + heads.map(() => '---').join('|') + '|']
-    .concat(list.map(r => '| ' + heads.map(h => cell(r[h])).join(' | ') + ' |')).join('\n');
-  try { await navigator.clipboard.writeText(md); say(list.length ? 'Plan copied as a table' : 'Nothing to copy yet'); }
-  catch (e) { say('Copy was blocked. Select the grid and copy it by hand.'); }
+  live.forEach((row, i) => {
+    const tr = table.insertRow();
+    for (const h of HEADS) {
+      const td = tr.insertCell();
+      td.style.cssText = cellCss;
+      if (h === 'Energy required' && list[i][h]) { td.style.color = ENERGY_INK[list[i][h]]; td.style.fontWeight = 'bold'; }
+      if (h === 'Emotion avoiding') {
+        const data = moodData(row.moodImg);
+        if (data) {
+          const img = document.createElement('img');
+          img.src = data; img.width = 120; img.alt = moodLabel(row.d.mood);
+          td.appendChild(img);
+          if (list[i][h]) td.appendChild(document.createElement('br'));
+        }
+      }
+      td.appendChild(document.createTextNode(list[i][h]));
+    }
+  });
+  return { table, count: live.length, list };
+}
+
+function copyBySelection(table) {
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-9999px;top:0;background:#ffffff;color:#000000';
+  holder.appendChild(table);
+  document.body.appendChild(holder);
+  const range = document.createRange();
+  range.selectNode(table);
+  const sel = getSelection();
+  sel.removeAllRanges(); sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  sel.removeAllRanges();
+  holder.remove();
+  return ok;
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const { table, count, list } = planTable();
+  if (!count) { say('Nothing to copy yet. Fill in a task first.'); return; }
+  const flat = (v) => String(v).replace(/\s+/g, ' ');
+  const text = [HEADS.join('\t')].concat(list.map(r => HEADS.map(h => flat(r[h])).join('\t'))).join('\n');
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([table.outerHTML], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })]);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) ok = copyBySelection(table);
+  say(ok ? 'Plan copied as a table. Paste it into a Google Doc.' : 'Copy was blocked. Select the grid and copy it by hand.');
 });
 addEventListener('claude:export', (e) => { try { e.detail.setRows('#rows', planRows()); } catch (err) {} });
 
