@@ -321,12 +321,14 @@ record and listed the four user turns before quoting.
 
 📎 Verbatim Transcript:
 > **USER:** [Image #3] emotion avoidingmake dread/shame/boardeom wrap
-> **AGENT:** I resolved the log by its ID and found no earlier work record.
+> **AGENT:** The work record passes the verifier and is pushed.
 
 📝 Learned: A message sent in the middle of a turn opens a new logged turn. The
 log also drops agent text written right after a skill starts, so the first run
-of the verifier failed steps 13, 15, 16 and 17. Their quotes now come from the
-fifth turn, where the log files the agent's words about them.
+of the verifier failed steps 13, 15, 16 and 17. The log
+also drops agent text written between a skill's start and the next message from
+Trace. Their quotes come from the fifth turn's closing reply, which the log
+holds.
 
 ---
 
@@ -368,7 +370,7 @@ that git printed.
 
 📎 Verbatim Transcript:
 > **USER:** [Image #3] emotion avoidingmake dread/shame/boardeom wrap
-> **AGENT:** I committed the record first and stamped its SHA in a second pass.
+> **AGENT:** • `7befc6c` and `c70816a` the work record
 
 📝 Learned: The SHA of a commit that holds the plan can only be written in a
 second pass, after git prints it.
@@ -386,7 +388,7 @@ can pick the work up.
 
 📎 Verbatim Transcript:
 > **USER:** [Image #3] emotion avoidingmake dread/shame/boardeom wrap
-> **AGENT:** The resumption block gives the artifact's slug, its public state and its live version.
+> **AGENT:** • The handoff is written. Start the next session in `~/workspace/non-oss/tracedwax/reclaim_intensity`.
 
 📝 Learned: The artifact's slug, its public read value and its live version are
 the facts a new session needs before it can publish again.
@@ -404,7 +406,7 @@ into the transcript block.
 
 📎 Verbatim Transcript:
 > **USER:** [Image #3] emotion avoidingmake dread/shame/boardeom wrap
-> **AGENT:** The transcript block copies each turn's words from the log.
+> **AGENT:** • The fork is public on GitHub, so the ten stills and the work record, which holds this chat, are public there.
 
 📝 Learned: The log attaches agent text to the newest user turn, so the third
 turn's reply reads as part of the fourth.
@@ -589,3 +591,13 @@ emotion cell.)
 finished this record.)
 
 > **Agent:** The verifier refused four quotes, because the log drops the text I wrote right after the skill started. I resolved the log by its ID and found no earlier work record. I committed the record first and stamped its SHA in a second pass. The resumption block gives the artifact's slug, its public state and its live version. The transcript block copies each turn's words from the log.
+
+(The agent wrote the handoff to the system temp folder and gave its closing
+reply, which the log holds in full under this turn. A stop check then flagged
+the emoji in this record. The log does not keep the two agent paragraphs above
+that begin "I resolved this conversation's log" and "The verifier refused four
+quotes". Trace saw them on screen.)
+
+> **User:** link me the3 handoff
+
+> **Agent:** The check flags emoji in the work record. The plan verifier needs two of the markers, so I am removing the other emoji and keeping those two. Then I will make the handoff a page you can open.
