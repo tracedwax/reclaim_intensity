@@ -89,6 +89,7 @@ textarea:hover, input[type="text"]:hover { background: rgba(255,255,255,0.05); }
   font: 500 13px/1 var(--body); overflow: hidden;
 }
 .mood span { display: block; padding: 7px 4px; }
+td textarea[id$="-emotion"] { min-height: 1.9em; }
 .mood img { display: block; width: 100%; height: 84px; object-fit: cover; }
 .mood.has { border-style: solid; border-color: var(--line); }
 .mood.has span, .mood:not(.has) img { display: none; }
@@ -109,6 +110,12 @@ dialog p { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
 .presets button:hover, .presets button[aria-pressed="true"] { border-color: var(--meh); }
 .presets img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .presets span { display: block; padding: 6px 8px 7px; }
+.words { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.words button {
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--paper); border: 1px solid var(--muted); font: 500 15px/1.2 var(--body);
+}
+.words button:hover, .words button[aria-pressed="true"] { background: var(--paper); color: var(--navy); border-color: var(--paper); }
 .picker-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
 .remove {
@@ -139,7 +146,7 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
     <h1>Task audit</h1>
     <div class="status" id="status" role="status">Loading saved tasks</div>
   </div>
-  <p class="how"><b>Click a face</b> to set the energy a task takes: green gives energy, amber just needs doing, red drains. Click it again to clear it. <b>Click an icon</b> to switch a tool on: snack or drink, music or sound, a change of place, a body double. <b>Add an image</b> for the emotion: pick one, or drop or paste your own onto the cell.</p>
+  <p class="how"><b>Click a face</b> to set the energy a task takes: green gives energy, amber just needs doing, red drains. Click it again to clear it. <b>Click an icon</b> to switch a tool on: snack or drink, music or sound, a change of place, a body double. <b>Name the emotion</b>: type it, or click the Pick a word or image button. You can also drop or paste your own image onto the cell.</p>
   <div class="scroller">
     <table>
       <colgroup>
@@ -165,7 +172,8 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
 </main>
 <p class="credit">Grid from the Reclaim Intensity After Burnout webinar by <a href="https://ianmai.co">Ian Mai</a>.</p>
 <dialog id="picker" aria-labelledby="picker-h">
-  <h2 id="picker-h">Image for the emotion</h2>
+  <h2 id="picker-h">Emotion</h2>
+  <div class="words" id="words"></div>
   <div class="presets" id="presets"></div>
   <div class="picker-actions">
     <button class="btn" id="mood-upload" type="button">Upload an image</button>
@@ -175,10 +183,6 @@ tr:hover .remove, .remove:focus-visible { opacity: 1; }
   <input type="file" id="mood-file" accept="image/*" hidden>
   <p>You can also drop an image file on the emotion cell, or click the emotion box and paste an image.</p>
 </dialog>
-<datalist id="emotions">
-  <option value="Dread"><option value="Anxiety"><option value="Overwhelm"><option value="Shame"><option value="Guilt">
-  <option value="Boredom"><option value="Frustration"><option value="Resentment"><option value="Pressure"><option value="Excitement">
-</datalist>
 
 <script>
 const face = (mouth) => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="20"></circle><circle cx="17" cy="19" r="1.6" fill="currentColor"></circle><circle cx="31" cy="19" r="1.6" fill="currentColor"></circle><path d="' + mouth + '"></path></svg>';
@@ -196,7 +200,7 @@ const TOOLS = [
 ];
 const FIELDS = [
   { k: 'task', tag: 'textarea', label: 'Task', ph: 'What is the task?' },
-  { k: 'emotion', tag: 'input', label: 'Emotion avoiding', ph: 'Dread, shame, boredom' },
+  { k: 'emotion', tag: 'textarea', label: 'Emotion avoiding', ph: 'Dread, shame, boredom' },
   { k: 'step', tag: 'textarea', label: 'Messy step', ph: 'Open the doc and write three bullets' },
   { k: 'time', tag: 'input', label: 'Time assigned', ph: 'Tue 9:00' }
 ];
@@ -206,6 +210,7 @@ const PRESETS = [
   { k: 'coming-together', label: 'Coming together' }, { k: 'time-for-war', label: 'Time for war' },
   { k: 'hold-on', label: 'Hold on' }, { k: 'part-of-the-plan', label: 'All part of the plan' }
 ];
+const EMOTIONS = ['Dread', 'Anxiety', 'Overwhelm', 'Shame', 'Guilt', 'Boredom', 'Frustration', 'Resentment', 'Pressure', 'Excitement'];
 const MIN_ROWS = 3;
 const LOCAL_KEY = 'task-audit-rows';
 
@@ -251,7 +256,7 @@ function paint(row, skipFocused) {
   row.moodBtn.classList.toggle('has', !!src);
   if (src) { if (row.moodImg.getAttribute('src') !== src) row.moodImg.src = src; row.moodImg.alt = moodLabel(d.mood); }
   else row.moodImg.removeAttribute('src');
-  row.moodBtn.setAttribute('aria-label', src ? 'Change the image: ' + moodLabel(d.mood) : 'Add an image for the emotion');
+  row.moodBtn.setAttribute('aria-label', src ? 'Change the word or image: ' + moodLabel(d.mood) : 'Pick a word or image for the emotion');
   row.energyBox.classList.toggle('chosen', !!d.energy);
   for (const b of row.energyBtns) b.setAttribute('aria-pressed', String(b.dataset.k === d.energy));
   for (const b of row.toolBtns) b.setAttribute('aria-pressed', String(d.tools.includes(b.dataset.k)));
@@ -268,7 +273,6 @@ function addRow(data, persisted) {
     el.id = d.id + '-' + f.k;
     el.placeholder = f.ph;
     el.setAttribute('aria-label', f.label);
-    if (f.k === 'emotion') el.setAttribute('list', 'emotions');
     el.addEventListener('input', () => { row.d[f.k] = el.value; grow(el); touch(row); });
     el.addEventListener('blur', () => flush(row));
     row.inputs[f.k] = el;
@@ -315,7 +319,7 @@ function addRow(data, persisted) {
   const mb = document.createElement('button');
   mb.type = 'button'; mb.className = 'mood'; mb.id = d.id + '-mood';
   const mi = document.createElement('img');
-  const ms = document.createElement('span'); ms.textContent = 'Add image';
+  const ms = document.createElement('span'); ms.textContent = 'Pick a word or image';
   mb.append(mi, ms);
   mb.addEventListener('click', () => openPicker(row));
   emotionTd.prepend(mb);
@@ -393,8 +397,22 @@ const presetBtns = PRESETS.map(p => {
   document.getElementById('presets').appendChild(b);
   return b;
 });
+const wordBtns = EMOTIONS.map(w => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'word-' + w.toLowerCase(); b.textContent = w;
+  b.addEventListener('click', () => {
+    const row = pickerRow;
+    if (!row || !rows.has(row.id)) return;
+    row.d.emotion = w;
+    paint(row, false); touch(row); flush(row);
+    wordBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  document.getElementById('words').appendChild(b);
+  return b;
+});
 function openPicker(row) {
   pickerRow = row;
+  wordBtns.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === row.d.emotion)));
   PRESETS.forEach((p, i) => presetBtns[i].setAttribute('aria-pressed', String(row.d.mood === 'preset:' + p.k)));
   if (typeof picker.showModal === 'function') picker.showModal(); else picker.setAttribute('open', '');
 }
